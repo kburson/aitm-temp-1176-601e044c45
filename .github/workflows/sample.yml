@@ -1,0 +1,20 @@
+name: Synthetic review fixture
+on:
+  push:
+    branches: [trial-a]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'kburson/aitm-temp-1176-601e044c45' && github.actor == 'kburson'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    name: Synthetic candidate
+    steps:
+      - name: Read one data file at the pushed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          value="$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/sample.txt?ref=$GITHUB_SHA")"
+          test "$value" = "candidate"
